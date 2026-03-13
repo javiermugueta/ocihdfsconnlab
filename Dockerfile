@@ -22,6 +22,7 @@ RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
     sed -i 's@HADOOP_SECURE_DN_USER@#HADOOP_SECURE_DN_USER@g' /opt/hadoop/etc/hadoop/hadoop-env.sh && \
     echo '<configuration><property><name>dfs.hosts</name><value>localhost</value></property><property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property></configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
     echo '<configuration><property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property></configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
+    rm -f /opt/hadoop/etc/hadoop/hosts && \
     sed -i "s/\$(hostname)/localhost/g" /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/ssh\b.*"\(.*\)"/sh -c "\1"/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
