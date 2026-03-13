@@ -17,8 +17,10 @@ ENV YARN_NODEMANAGER_USER=root
 RUN echo "export HADOOP_SSH_OPTS=\"-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null\"" >> /etc/profile.d/hadoop_ssh.sh && chmod +x /etc/profile.d/hadoop_ssh.sh
 RUN echo "export HADOOP_SSH_OPTS=\"-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null\"" >> /opt/hadoop/etc/hadoop/hadoop-env.sh
 RUN sed -i 's@HADOOP_MASTER=localhost@#HADOOP_MASTER=localhost@g' /opt/hadoop/etc/hadoop/hadoop-env.sh
-# Create /opt/hadoop/etc/hadoop/slaves with single-node setup (local mode), overwriting any prior version
-RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves
+# Override /opt/hadoop/etc/hadoop/slaves and yarn-site.xml to use only localhost, and force dfs.hosts and dfs.namenode.rpc-address to localhost for single node
+RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
+    echo '<configuration><property><name>dfs.hosts</name><value>localhost</value></property><property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property></configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
+    echo '<configuration><property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property></configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
