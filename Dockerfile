@@ -49,16 +49,16 @@ RUN chmod +x /entrypoint.sh
 # --- FIX SINGLE NODE OPERATION: Replace entrypoint, do NOT use start-dfs.sh/start-yarn.sh ---
 RUN mv /entrypoint.sh /entrypoint-ssh.sh
 
-RUN echo '#!/bin/sh\n\
-set -e\n\
-sed -i "s|^export JAVA_HOME.*|export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64|g" /opt/hadoop/etc/hadoop/hadoop-env.sh\n\
-[ ! -d /opt/hadoop/dfs/name/current ] && /opt/hadoop/bin/hdfs namenode -format -force -nonInteractive || true\n\
-/opt/hadoop/bin/hdfs --daemon start namenode\n\
-/opt/hadoop/bin/hdfs --daemon start datanode\n\
-/opt/hadoop/bin/yarn --daemon start resourcemanager\n\
-/opt/hadoop/bin/yarn --daemon start nodemanager\n\
-sleep 2\n\
-tail -F /opt/hadoop/logs/*' > /entrypoint.sh
+RUN echo '#!/bin/sh
+set -e
+sed -i "s|^export JAVA_HOME.*|export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64|g" /opt/hadoop/etc/hadoop/hadoop-env.sh
+[ ! -d /opt/hadoop/data/dfs/name/current ] && /opt/hadoop/bin/hdfs namenode -format -force -nonInteractive || true
+/opt/hadoop/bin/hdfs --daemon start namenode
+/opt/hadoop/bin/hdfs --daemon start datanode
+/opt/hadoop/bin/yarn --daemon start resourcemanager
+/opt/hadoop/bin/yarn --daemon start nodemanager
+sleep 4
+exec tail -F /opt/hadoop/logs/*' > /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 
