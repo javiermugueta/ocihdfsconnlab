@@ -17,4 +17,5 @@ ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoo
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 EXPOSE 9870 8088 9864
+RUN ln -s /usr/bin/hostname /bin/hostname || true
 ENTRYPOINT ["/entrypoint.sh"]
