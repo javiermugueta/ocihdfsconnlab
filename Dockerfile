@@ -25,11 +25,10 @@ RUN set -e && \
     echo '<configuration><property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property></configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
     rm -f /opt/hadoop/etc/hadoop/hosts && \
     sed -i "s/\$(hostname)/localhost/g" /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i -E 's/(ssh|sh -c)[ \t]*"([^"]*)"/\2/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i 's/ssh\b.*//g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i '/ssh[ ]*localhost/d' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i '/start dfs namenode.*;;/q' /opt/hadoop/sbin/start-dfs.sh && \
-    sed -i '/start yarn resourcemanager.*;;/q' /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i '/^[[:space:]]*start dfs namenode/,/;;/!b;//q' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i '/^[[:space:]]*start yarn resourcemanager/,/;;/!b;//q' /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/\r$//' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
