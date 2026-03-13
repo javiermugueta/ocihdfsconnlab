@@ -26,7 +26,13 @@ RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
 # Workaround: patch start-dfs.sh and start-yarn.sh to run as non-ssh pseudo-distributed on localhost
 RUN sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh && \
     sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i 's/ ssh / sh /g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
+    sed -i 's/ ssh / /g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i 's/ssh "$HDFS_NAMENODE_USER@$namenode"/bash -c/g' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i 's/ssh "$HDFS_SECONDARYNAMENODE_USER@$secondary_namenode"/bash -c/g' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i 's/ssh $HDFS_DATANODE_USER@$datanode"/bash -c/g' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i 's/ssh $YARN_NODEMANAGER_USER@$nid"/bash -c/g' /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i 's/ssh $YARN_RESOURCEMANAGER_USER@$rmid"/bash -c/g' /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i 's/ssh $USER@$HOST"/bash -c/g' /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
