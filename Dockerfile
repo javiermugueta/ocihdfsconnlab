@@ -20,12 +20,14 @@ RUN sed -i 's@HADOOP_MASTER=localhost@#HADOOP_MASTER=localhost@g' /opt/hadoop/et
 # Override slaves/yarn/hdfs config for local standalone; patch start scripts for local sh (no ssh/hostname hoop)
 RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
     sed -i 's@HADOOP_SECURE_DN_USER@#HADOOP_SECURE_DN_USER@g' /opt/hadoop/etc/hadoop/hadoop-env.sh && \
-    echo '<configuration><property><name>dfs.hosts</name><value>localhost</value></property><property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property></configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
+    echo '<configuration><property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property></configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
     echo '<configuration><property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property></configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
     rm -f /opt/hadoop/etc/hadoop/hosts && \
     sed -i "s/\$(hostname)/localhost/g" /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/ssh\b.*"\(.*\)"/sh -c "\1"/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
+    sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i 's@start_stop_daemon --start --quiet --background --chuid hdfs --exec $HADOOP_HOME/bin/hdfs@sh -c "$HADOOP_HOME/bin/hdfs"@g' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i 's@start_stop_daemon --start --quiet --background --chuid yarn --exec $HADOOP_HOME/bin/yarn@sh -c "$HADOOP_HOME/bin/yarn"@g' /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
