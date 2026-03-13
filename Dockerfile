@@ -59,7 +59,7 @@ sed -i "s|^export JAVA_HOME.*|export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0
 /opt/hadoop/bin/yarn --daemon start resourcemanager
 /opt/hadoop/bin/yarn --daemon start nodemanager
 sleep 4
-exec tail -F /opt/hadoop/logs/*
+tail -F /opt/hadoop/logs/* || sleep infinity
 EOF
 
 RUN chmod +x /entrypoint.sh
