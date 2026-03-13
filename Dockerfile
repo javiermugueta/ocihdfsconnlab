@@ -3,10 +3,10 @@ RUN microdnf -y update && microdnf -y install java-17-openjdk curl-minimal tar c
 ENV HADOOP_VERSION=3.3.6
 RUN curl -fSL https://archive.apache.org/dist/hadoop/common/hadoop-${HADOOP_VERSION}/hadoop-${HADOOP_VERSION}.tar.gz | tar -xz -C /opt && ln -s /opt/hadoop-${HADOOP_VERSION} /opt/hadoop
 # Detect JAVA_HOME dynamically during build (robusto para centos9 y openjdk17):
-RUN export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java)))) && \
-    echo "JAVA_HOME=$JAVA_HOME" >> /etc/environment && \
-    echo "export JAVA_HOME=$JAVA_HOME" >> /etc/profile.d/java_home.sh
-ENV JAVA_HOME=/etc/alternatives/java_sdk_17
+RUN export JAVA_PATH=$(dirname $(dirname $(readlink -f $(which java)))) && \
+    echo "JAVA_HOME=$JAVA_PATH" >> /etc/environment && \
+    echo "export JAVA_HOME=$JAVA_PATH" > /etc/profile.d/java_home.sh
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk
 ENV HADOOP_HOME=/opt/hadoop
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin
 COPY entrypoint.sh /entrypoint.sh
