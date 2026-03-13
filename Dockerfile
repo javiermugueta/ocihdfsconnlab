@@ -2,7 +2,7 @@ FROM quay.io/centos/centos:stream9-minimal
 RUN microdnf -y update && microdnf -y install
 java-17-openjdk curl-minimal tar ca-certificates gzip &&
 microdnf clean all
-ENV HADOOP_VERSION=3.3.6
+ENV HADOOP_VERSION=3.3.4
 RUN curl -fsSL https://downloads.apache.org/hadoop/common/hadoop-${HADOOP_VERSION}/hadoop-${HADOOP_VERSION}.tar.gz
 | tar -xz -C /opt && ln -s /opt/hadoop-${HADOOP_VERSION} /opt/hadoop
 ENV HADOOP_HOME=/opt/hadoop
