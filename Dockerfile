@@ -15,6 +15,7 @@ ENV HDFS_SECONDARYNAMENODE_USER=root
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
+RUN chmod +x /etc/profile.d/java_home.sh
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin
 COPY entrypoint.sh /entrypoint.sh
