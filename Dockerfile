@@ -24,8 +24,8 @@ RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
     sed -i 's@HADOOP_SECURE_DN_USER@#HADOOP_SECURE_DN_USER@g' /opt/hadoop/etc/hadoop/hadoop-env.sh
 
 # Workaround: patch start-dfs.sh and start-yarn.sh to run as non-ssh pseudo-distributed on localhost
-RUN sed -i 's/^\([[:space:]]*\)HADOOP_SSH_OPTS=/\1#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh && \
-    sed -i 's/^\([[:space:]]*\)HADOOP_SSH_OPTS=/\1#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-yarn.sh && \
+RUN sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh && \
+    sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/ ssh / sh /g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
