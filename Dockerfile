@@ -21,14 +21,21 @@ RUN sed -i 's@HADOOP_MASTER=localhost@#HADOOP_MASTER=localhost@g' /opt/hadoop/et
 RUN set -e && \
     echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
     sed -i 's@HADOOP_SECURE_DN_USER@#HADOOP_SECURE_DN_USER@g' /opt/hadoop/etc/hadoop/hadoop-env.sh && \
-    echo '<configuration><property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property></configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
-    echo '<configuration><property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property></configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
+    echo '<configuration>\
+<property><name>dfs.replication</name><value>1</value></property>\
+<property><name>dfs.permissions.enabled</name><value>false</value></property>\
+<property><name>dfs.namenode.rpc-address</name><value>localhost:9000</value></property>\
+</configuration>' > /opt/hadoop/etc/hadoop/hdfs-site.xml && \
+    echo '<configuration>\
+<property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property>\
+<property><name>yarn.nodemanager.aux-services</name><value>mapreduce_shuffle</value></property>\
+</configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
+    echo '<configuration><property><name>mapreduce.framework.name</name><value>yarn</value></property></configuration>' > /opt/hadoop/etc/hadoop/mapred-site.xml && \
     rm -f /opt/hadoop/etc/hadoop/hosts && \
     sed -i "s/\$(hostname)/localhost/g" /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/ssh\b.*//g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i '/^[[:space:]]*start dfs namenode/,/;;/!b;//q' /opt/hadoop/sbin/start-dfs.sh && \
-    sed -i '/^[[:space:]]*start yarn resourcemanager/,/;;/!b;//q' /opt/hadoop/sbin/start-yarn.sh && \
+    sed -i '/\bssh\b/d' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/\r$//' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
