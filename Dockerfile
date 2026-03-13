@@ -52,14 +52,32 @@ RUN mv /entrypoint.sh /entrypoint-ssh.sh
 RUN cat <<'EOF' > /entrypoint.sh
 #!/bin/sh
 set -e
+
 sed -i "s|^export JAVA_HOME.*|export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64|g" /opt/hadoop/etc/hadoop/hadoop-env.sh
-[ ! -d /opt/hadoop/data/dfs/name/current ] && /opt/hadoop/bin/hdfs namenode -format -force -nonInteractive || true
-/opt/hadoop/bin/hdfs --daemon start namenode
-/opt/hadoop/bin/hdfs --daemon start datanode
-/opt/hadoop/bin/yarn --daemon start resourcemanager
-/opt/hadoop/bin/yarn --daemon start nodemanager
+
+# Formatea solo si es necesario
+if [ ! -d /opt/hadoop/data/dfs/name/current ]; then
+  /opt/hadoop/bin/hdfs namenode -format -force -nonInteractive
+fi
+
+# Crea el dir de logs si falta
+mkdir -p /opt/hadoop/logs
+
+# Lanzar procesos en primer plano, guardar PIDs
+/opt/hadoop/bin/hdfs namenode > /opt/hadoop/logs/namenode.log 2>&1 &
+nn_pid=$!
+/opt/hadoop/bin/hdfs datanode > /opt/hadoop/logs/datanode.log 2>&1 &
+dn_pid=$!
+/opt/hadoop/bin/yarn resourcemanager > /opt/hadoop/logs/resourcemanager.log 2>&1 &
+rm_pid=$!
+/opt/hadoop/bin/yarn nodemanager > /opt/hadoop/logs/nodemanager.log 2>&1 &
+nm_pid=$!
+
 sleep 4
-tail -F /opt/hadoop/logs/* || sleep infinity
+tail -F /opt/hadoop/logs/*.log &
+
+# Esperar a que termine cualquier proceso principal
+wait $nn_pid $dn_pid $rm_pid $nm_pid
 EOF
 
 RUN chmod +x /entrypoint.sh
