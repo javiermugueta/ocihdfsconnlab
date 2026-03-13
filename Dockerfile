@@ -53,7 +53,14 @@ RUN cat <<'EOF' > /entrypoint.sh
 #!/bin/sh
 set -e
 
+# Parche JVM para Guice+cglib+Java 17+
+export HADOOP_OPTS="${HADOOP_OPTS} --add-opens=java.base/java.lang=ALL-UNNAMED"
+
 sed -i "s|^export JAVA_HOME.*|export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64|g" /opt/hadoop/etc/hadoop/hadoop-env.sh
+
+# Aseguramos que la opción esté en hadoop-env.sh
+grep -q -- '--add-opens=java.base/java.lang=ALL-UNNAMED' /opt/hadoop/etc/hadoop/hadoop-env.sh || \
+echo 'export HADOOP_OPTS="$HADOOP_OPTS --add-opens=java.base/java.lang=ALL-UNNAMED"' >> /opt/hadoop/etc/hadoop/hadoop-env.sh
 
 # Formatea solo si es necesario
 if [ ! -d /opt/hadoop/data/dfs/name/current ]; then
