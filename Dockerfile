@@ -26,9 +26,7 @@ RUN echo "localhost" > /opt/hadoop/etc/hadoop/slaves && \
     sed -i "s/\$(hostname)/localhost/g" /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/ssh\b.*"\(.*\)"/sh -c "\1"/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
     sed -i 's/^\s*HADOOP_SSH_OPTS=.*/#HADOOP_SSH_OPTS=/' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i -E 's/bash -c /( /g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i -E 's/" ;;/" ;;&/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh && \
-    sed -i 's/ssh localhost/sh -c/g' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
+    sed -i '/ssh[ ]*localhost/d' /opt/hadoop/sbin/start-dfs.sh /opt/hadoop/sbin/start-yarn.sh
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
