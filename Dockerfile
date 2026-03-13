@@ -8,6 +8,11 @@ RUN curl -fSL https://archive.apache.org/dist/hadoop/common/hadoop-${HADOOP_VERS
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64
 RUN ln -s $JAVA_HOME /usr/lib/jvm/java-17-openjdk
 ENV HADOOP_HOME=/opt/hadoop
+
+ENV HDFS_NAMENODE_USER=root
+ENV HDFS_DATANODE_USER=root
+ENV HDFS_SECONDARYNAMENODE_USER=root
+
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
