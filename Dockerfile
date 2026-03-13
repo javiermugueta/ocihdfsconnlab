@@ -12,6 +12,8 @@ ENV HADOOP_HOME=/opt/hadoop
 ENV HDFS_NAMENODE_USER=root
 ENV HDFS_DATANODE_USER=root
 ENV HDFS_SECONDARYNAMENODE_USER=root
+ENV YARN_RESOURCEMANAGER_USER=root
+ENV YARN_NODEMANAGER_USER=root
 
 # Make JAVA_HOME available to sub-shells (ssh/logins) by putting it in profile.d
 RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64" > /etc/profile.d/java_home.sh
@@ -22,4 +24,5 @@ COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 EXPOSE 9870 8088 9864
 RUN ln -s /usr/bin/hostname /bin/hostname || true
+RUN microdnf -y install openssh-clients && microdnf clean all
 ENTRYPOINT ["/entrypoint.sh"]
