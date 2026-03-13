@@ -6,6 +6,7 @@ RUN curl -fSL https://archive.apache.org/dist/hadoop/common/hadoop-${HADOOP_VERS
 # Java debug info removed (¡ya hemos identificado el path correcto!)
 
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64
+RUN ln -s $JAVA_HOME /usr/lib/jvm/java-17-openjdk
 ENV HADOOP_HOME=/opt/hadoop
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin
 COPY entrypoint.sh /entrypoint.sh
