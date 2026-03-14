@@ -1,5 +1,15 @@
 <configuration>
-  <!-- ENDPOINT Object Storage en tu región -->
+  <!-- Si quieres conectarte A TU CONTENEDOR HDFS desde Maven local:
+    - Recupera la IP o el hostname accesible de tu contenedor HDFS. Ejemplo: 172.17.0.2
+    - Cambia el fs.defaultFS así:
+        <property>
+            <name>fs.defaultFS</name>
+            <value>hdfs://<IP_o_HOST_del_contenedor>:9000</value>
+        </property>
+    - Coloca este core-site.xml RENOMBRADO a src/main/resources/core-site.xml en tu proyecto Maven.
+    - Así, los ejemplos Java lanzados fuera del contenedor conectarán correctamente a tu HDFS remoto.
+    - NO uses localhost ni 127.0.0.1 a menos que corras Hadoop embebido en la misma JVM.
+  -->
   <property>
     <name>fs.oci.client.hostname</name>
     <value>https://objectstorage.YOUR_REGION.oraclecloud.com</value>
