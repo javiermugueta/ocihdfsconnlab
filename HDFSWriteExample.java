@@ -8,7 +8,7 @@ import java.net.URI;
 
 public class HDFSWriteExample {
     public static void main(String[] args) throws IOException {
-        // Cambia estos valores según tu entorno
+        // Cambia estos valores segun tu entorno
         String hdfsUri = "hdfs://localhost:9000";
         String destFile = "/mylake/escritura-hdfs.txt";
         String mensaje = "Hola mundo desde Java y HDFS!\n";
