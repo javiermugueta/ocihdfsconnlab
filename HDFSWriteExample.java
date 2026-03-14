@@ -10,7 +10,9 @@ public class HDFSWriteExample {
     public static void main(String[] args) throws IOException {
         // Cambia estos valores segun tu entorno
         String hdfsUri = "hdfs://localhost:9000";
+        // DEBUG: crea también un archivo /mylake/prueba.txt con contenido fijo para comprobar visibilidad y permisos
         String destFile = "/mylake/escritura-hdfs.txt";
+        String extraFile = "/mylake/prueba.txt";
         String mensaje = "Hola mundo desde Java y HDFS!\n";
 
         Configuration conf = new Configuration();
@@ -21,9 +23,19 @@ public class HDFSWriteExample {
             fs.delete(path, true);
         }
 
+        Path extraPath = new Path(extraFile);
+        if (fs.exists(extraPath)) {
+            fs.delete(extraPath, true);
+        }
+
         try (FSDataOutputStream output = fs.create(path)) {
             output.writeBytes(mensaje);
             System.out.println("Escritura completa en: " + destFile);
+        }
+
+        try (FSDataOutputStream output = fs.create(extraPath)) {
+            output.writeBytes("Fichero extra visible\n");
+            System.out.println("DEBUG: Escritura completa en: " + extraFile);
         }
 
         fs.close();
