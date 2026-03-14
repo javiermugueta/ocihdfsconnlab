@@ -83,16 +83,38 @@
             <artifactId>jersey-common</artifactId>
             <version>2.47</version>
         </dependency>
+        <!-- Quita dependencias innecesarias/broken de Jersey y vuelve a una lista mínima y correcta -->
+
         <dependency>
             <groupId>org.glassfish.jersey.core</groupId>
-            <artifactId>jersey-server</artifactId>
+            <artifactId>jersey-client</artifactId>
             <version>2.47</version>
         </dependency>
-        <!-- <dependency>
+        <dependency>
             <groupId>org.glassfish.jersey.core</groupId>
-            <artifactId>jersey-container-servlet-core</artifactId>
+            <artifactId>jersey-common</artifactId>
             <version>2.47</version>
-        </dependency> -->
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>2.47</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.connectors</groupId>
+            <artifactId>jersey-apache-connector</artifactId>
+            <version>2.47</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>2.47</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>1.3.0</version>
+        </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.inject</groupId>
             <artifactId>jersey-hk2</artifactId>
