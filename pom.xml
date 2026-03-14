@@ -23,12 +23,31 @@
             <artifactId>hadoop-hdfs</artifactId>
             <version>3.3.6</version>
         </dependency>
-        <!-- OCI HDFS Connector -->
+        <!-- OCI HDFS Connector (temporal: usar el repo de Oracle Github Packages) -->
         <dependency>
             <groupId>com.oracle.oci.sdk</groupId>
             <artifactId>oci-hdfs-connector</artifactId>
             <version>3.29.0</version>
         </dependency>
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>oracle-ghcr</id>
+            <url>https://maven.pkg.github.com/oracle/oci-hdfs-connector</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+    <distributionManagement>
+        <repository>
+            <id>oracle-ghcr</id>
+            <url>https://maven.pkg.github.com/oracle/oci-hdfs-connector</url>
+        </repository>
+    </distributionManagement>
         <!-- SLF4J for logging -->
         <dependency>
             <groupId>org.slf4j</groupId>
