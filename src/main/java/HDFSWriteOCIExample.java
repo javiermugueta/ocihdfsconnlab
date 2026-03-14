@@ -32,6 +32,13 @@ public class HDFSWriteOCIExample {
         // La configuración debería cargar core-site.xml (con fs.oci.*) desde el CLASSPATH o ruta por defecto
         Configuration conf = new Configuration();
 
+        // DEBUG: Mostrar recursos de configuración encontrados por Hadoop
+        System.out.println("=== DEBUG: Recursos de configuración cargados por Hadoop ===");
+        for (org.apache.hadoop.fs.Path res : conf.getResources()) {
+            System.out.println("  - " + res);
+        }
+        System.out.println("=== FIN recursos config ===");
+
         // IMPRIMIR TODO EL CONTENIDO DE LA CONFIGURACIÓN
         System.out.println("=== DEBUG: TODA LA CONFIGURACIÓN DE HADOOP (core-site, etc)===");
         for (java.util.Map.Entry<String, String> entry : conf) {
