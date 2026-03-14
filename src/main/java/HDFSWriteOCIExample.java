@@ -43,12 +43,14 @@ public class HDFSWriteOCIExample {
         System.out.println(coreSiteLocations);
         System.out.println("=== FIN ubicaciones ===");
 
-        // IMPRIMIR TODO EL CONTENIDO DE LA CONFIGURACIÓN
-        System.out.println("=== DEBUG: TODA LA CONFIGURACIÓN DE HADOOP (core-site, etc)===");
+        // IMPRIMIR SOLO CONFIGURACIÓN QUE SEA fs.oci.*
+        System.out.println("=== DEBUG: CONFIGURACIÓN DE HADOOP fs.oci.* ===");
         for (java.util.Map.Entry<String, String> entry : conf) {
-            System.out.println(entry.getKey() + " = " + entry.getValue());
+            if (entry.getKey().startsWith("fs.oci.")) {
+                System.out.println(entry.getKey() + " = " + entry.getValue());
+            }
         }
-        System.out.println("=== FIN DEBUG ===");
+        System.out.println("=== FIN CONFIGURACIÓN fs.oci.* ===");
 
         // Si quieres especificar manualmente el core-site.xml:
         // conf.addResource(new Path("/ruta/absoluta/al/core-site.xml"));
