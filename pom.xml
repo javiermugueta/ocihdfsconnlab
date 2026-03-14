@@ -29,13 +29,23 @@
           mvn install:install-file -Dfile=oci-hdfs-connector-3.4.1.0.0.4.jar -DgroupId=com.oracle.oci.sdk -DartifactId=oci-hdfs-connector -Dversion=3.4.1.0.0.4 -Dpackaging=jar
           Luego, descomenta el bloque siguiente:
         -->
-        <!--
         <dependency>
             <groupId>com.oracle.oci.sdk</groupId>
             <artifactId>oci-hdfs-connector</artifactId>
             <version>3.4.1.0.0.4</version>
         </dependency>
-        -->
+        <!-- SLF4J Logging (recomendado para rastro/depuración OCI) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.12</version>
+        </dependency>
+        <!-- Apache Commons IO (puede requerirse por el ejemplo de Oracle o HDFS Connector) -->
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.11.0</version>
+        </dependency>
     </dependencies>
     <repositories>
         <repository>
