@@ -2,10 +2,18 @@ import subprocess
 import sys
 
 def hdfs_put(local_path, hdfs_path):
-    """Sube un archivo local a HDFS en el contenedor."""
+    """Sube un archivo local a HDFS en el contenedor, usando un bind-mount /shared."""
+    # Copia el archivo en un directorio compartido con el contenedor
+    import os
+    shared_host = os.path.abspath("shared")
+    if not os.path.isdir(shared_host):
+        os.makedirs(shared_host)
+    import shutil
+    shutil.copy2(local_path, os.path.join(shared_host, os.path.basename(local_path)))
+    # Ejecuta el comando HDFS desde el contenedor, leyendo el archivo desde /shared (vía bind-mount)
     args = [
         "podman", "exec", "hadoop",
-        "hdfs", "dfs", "-put", local_path, hdfs_path
+        "hdfs", "dfs", "-put", f"/shared/{os.path.basename(local_path)}", hdfs_path
     ]
     subprocess.check_call(args)
 

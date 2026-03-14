@@ -91,5 +91,8 @@ EOF
 
 RUN chmod +x /entrypoint.sh
 
+# Monta un directorio /shared en el contenedor para el intercambio de archivos con el host
+VOLUME ["/shared"]
+
 EXPOSE 9870 8088 9864
 ENTRYPOINT ["/entrypoint.sh"]
