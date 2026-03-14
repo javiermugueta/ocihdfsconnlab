@@ -3,13 +3,24 @@ import sys
 
 def hdfs_put(local_path, hdfs_path):
     """Sube un archivo local a HDFS en el contenedor, usando un bind-mount /shared."""
-    # Copia el archivo en un directorio compartido con el contenedor
-    import os
+    import os, shutil
     shared_host = os.path.abspath("shared")
+    file_in_shared = os.path.join(shared_host, os.path.basename(local_path))
+
+    # Crear shared si no existe
     if not os.path.isdir(shared_host):
         os.makedirs(shared_host)
-    import shutil
-    shutil.copy2(local_path, os.path.join(shared_host, os.path.basename(local_path)))
+
+    # Copiar archivo NUEVO si el contenido cambia o no existe en shared
+    if not os.path.isfile(file_in_shared) or not (os.path.getmtime(local_path) == os.path.getmtime(file_in_shared)):
+        shutil.copy2(local_path, file_in_shared)
+
+    # Antes de ejecutar, verifica que el contenedor hadoop esté corriendo
+    podman_ps = subprocess.run(["podman", "ps", "--format", "{{.Names}}"], stdout=subprocess.PIPE, encoding="utf-8")
+    running = [name.strip() for name in podman_ps.stdout.splitlines()]
+    if "hadoop" not in running:
+        raise RuntimeError("El contenedor 'hadoop' NO está en ejecución. Arráncalo primero con el bind-mount correcto...")
+
     # Ejecuta el comando HDFS desde el contenedor, leyendo el archivo desde /shared (vía bind-mount)
     args = [
         "podman", "exec", "hadoop",
