@@ -29,6 +29,8 @@ RUN set -e && \
     echo '<configuration>\
 <property><name>yarn.resourcemanager.hostname</name><value>localhost</value></property>\
 <property><name>yarn.nodemanager.aux-services</name><value>mapreduce_shuffle</value></property>\
+<property><name>yarn.resourcemanager.webapp.address</name><value>0.0.0.0:8088</value></property>\
+<property><name>yarn.nodemanager.webapp.address</name><value>0.0.0.0:8042</value></property>\
 </configuration>' > /opt/hadoop/etc/hadoop/yarn-site.xml && \
     echo '<configuration><property><name>mapreduce.framework.name</name><value>yarn</value></property></configuration>' > /opt/hadoop/etc/hadoop/mapred-site.xml && \
     rm -f /opt/hadoop/etc/hadoop/hosts && \
