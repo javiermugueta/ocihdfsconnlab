@@ -45,6 +45,8 @@ RUN echo "export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch6
 RUN chmod +x /etc/profile.d/java_home.sh
 
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin:/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64/bin
+# Symlink hadoop binary into /usr/bin for global access (required for non-login, podman exec shells)
+RUN ln -s /opt/hadoop/bin/hadoop /usr/bin/hadoop
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
