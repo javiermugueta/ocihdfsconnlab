@@ -10,7 +10,7 @@ public class HDFSWriteExample {
     public static void main(String[] args) throws IOException {
         // Cambia estos valores según tu entorno
         String hdfsUri = "hdfs://localhost:9000";
-        String destFile = "/user/test/escritura-hdfs.txt";
+        String destFile = "/mylake/escritura-hdfs.txt";
         String mensaje = "Hola mundo desde Java y HDFS!\n";
 
         Configuration conf = new Configuration();
