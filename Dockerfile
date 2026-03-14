@@ -47,6 +47,10 @@ RUN chmod +x /etc/profile.d/java_home.sh
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hadoop/bin:/opt/hadoop/sbin:/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-2.el9.aarch64/bin
 # Symlink hadoop binary into /usr/bin for global access (required for non-login, podman exec shells)
 RUN ln -s /opt/hadoop/bin/hadoop /usr/bin/hadoop
+
+# Set HADOOP_CLASSPATH for MapReduce/HDFS client jars to be available for compilation
+ENV HADOOP_CLASSPATH="/opt/hadoop/etc/hadoop:/opt/hadoop/share/hadoop/common/*:/opt/hadoop/share/hadoop/common/lib/*:/opt/hadoop/share/hadoop/hdfs/*:/opt/hadoop/share/hadoop/hdfs/lib/*:/opt/hadoop/share/hadoop/mapreduce/*:/opt/hadoop/share/hadoop/mapreduce/lib/*:/opt/hadoop/share/hadoop/yarn/*:/opt/hadoop/share/hadoop/yarn/lib/*"
+
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
