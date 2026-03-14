@@ -1,0 +1,32 @@
+<configuration>
+  <!-- ENDPOINT Object Storage en tu región -->
+  <property>
+    <name>fs.oci.client.hostname</name>
+    <value>https://objectstorage.YOUR_REGION.oraclecloud.com</value>
+  </property>
+  <!-- Cambia todos estos valores por los tuyos de OCI actual -->
+  <property>
+    <name>fs.oci.client.auth.tenantId</name>
+    <value>ocid1.tenancy.oc1..exampleuniqueID</value>
+  </property>
+  <property>
+    <name>fs.oci.client.auth.userId</name>
+    <value>ocid1.user.oc1..exampleuniqueID</value>
+  </property>
+  <property>
+    <name>fs.oci.client.auth.fingerprint</name>
+    <value>20:3b:97:13:55:1c:5b:0d:d3:37:d8:50:4e:c5:3a:34</value>
+  </property>
+  <property>
+    <name>fs.oci.client.auth.pemfilepath</name>
+    <value>/root/.oci/oci_api_key.pem</value>
+  </property>
+  <!-- <property>
+    <name>fs.oci.client.auth.passphrase</name>
+    <value>"Si tu clave tiene passphrase"</value>
+  </property> -->
+  <property>
+    <name>fs.oci.client.regionCodeOrId</name>
+    <value>eu-frankfurt-1</value>
+  </property>
+</configuration>

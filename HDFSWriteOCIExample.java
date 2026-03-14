@@ -9,10 +9,16 @@ import java.net.URI;
 
 /**
  * Este ejemplo escribe (o sobrescribe) un archivo en un bucket de Oracle Object Storage usando el conector HDFS de OCI.
- * Requiere que el conector oci-hdfs-connector y dependencias estén en el CLASSPATH y
- * que core-site.xml esté configurado correctamente (ver documentación oficial OCI HDFS Connector).
+ * 
+ * REQUISITOS:
+ * - Añade el jar `oci-hdfs-connector` Y dependencias al classpath de compilación y ejecución.
+ * - Crea un fichero core-site.xml (ver core-site.xml.example incluido) con los datos reales de autenticación.
+ * - Coloca ese core-site.xml en el classpath o pasa explícitamente la ruta usando:
  *
- * Variables a adaptar: bucketName, nameSpace. El fichero core-site.xml debe configurar credenciales y endpoint.
+ *   Configuration conf = new Configuration();
+ *   conf.addResource(new Path("/RUTA/A/TU/core-site.xml"));
+ *
+ * - Sustituye MyBucket y MyNamespace por los tuyos reales.
  */
 public class HDFSWriteOCIExample {
     public static void main(String[] args) throws IOException {
@@ -26,11 +32,23 @@ public class HDFSWriteOCIExample {
         // La configuración debería cargar core-site.xml (con fs.oci.*) desde el CLASSPATH o ruta por defecto
         Configuration conf = new Configuration();
 
+        // Si quieres especificar manualmente el core-site.xml:
+        // conf.addResource(new Path("/ruta/absoluta/al/core-site.xml"));
+
         // Para logs de depuración en la consola (si usas slf4j-simple)
         System.setProperty("org.slf4j.simpleLogger.logFile", "System.out");
         System.setProperty("org.slf4j.simpleLogger.defaultLogLevel", "debug");
 
-        FileSystem fs = FileSystem.get(URI.create(ociUri), conf);
+        FileSystem fs;
+        try {
+            fs = FileSystem.get(URI.create(ociUri), conf);
+        } catch (org.apache.hadoop.fs.UnsupportedFileSystemException e) {
+            System.err.println("ERROR: No se reconoce el scheme oci://. Asegúrate de que:");
+            System.err.println("- El jar oci-hdfs-connector y todas sus dependencias están en el CLASSPATH.");
+            System.err.println("- core-site.xml está en el CLASSPATH con las credenciales correctas.");
+            System.err.println("- Has sustituido MyBucket y MyNamespace por los valores reales.");
+            throw e;
+        }
 
         Path path = new Path(destFile);
 
