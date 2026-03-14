@@ -32,12 +32,10 @@ public class HDFSWriteOCIExample {
         // La configuración debería cargar core-site.xml (con fs.oci.*) desde el CLASSPATH o ruta por defecto
         Configuration conf = new Configuration();
 
-        // DEBUG: imprimir toda la configuración relevante para OCI Object Storage
-        System.out.println("=== DEBUG: Propiedades de configuración (fs.oci.* y fs.defaultFS) ===");
+        // IMPRIMIR TODO EL CONTENIDO DE LA CONFIGURACIÓN
+        System.out.println("=== DEBUG: TODA LA CONFIGURACIÓN DE HADOOP (core-site, etc)===");
         for (java.util.Map.Entry<String, String> entry : conf) {
-            if (entry.getKey().startsWith("fs.oci.") || entry.getKey().equals("fs.defaultFS")) {
-                System.out.println(entry.getKey() + " = " + entry.getValue());
-            }
+            System.out.println(entry.getKey() + " = " + entry.getValue());
         }
         System.out.println("=== FIN DEBUG ===");
 
