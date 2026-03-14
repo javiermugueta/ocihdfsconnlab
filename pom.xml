@@ -63,8 +63,7 @@
             <artifactId>jackson-core</artifactId>
             <version>2.16.0</version>
         </dependency>
-        <!-- Forzar dependencias JERSEY API/CLIENT de la versión recomendada por Oracle/OCI -->
-        <!-- Elimina duplicados de dependencias Jersey -->
+        <!-- Forzar dependencias JERSEY/JAX-RS recomendadas -->
         <!-- JAXB (por si Oracle lo requiere en serialización interna) -->
         <dependency>
             <groupId>javax.xml.bind</groupId>
@@ -72,11 +71,33 @@
             <version>2.3.1</version>
         </dependency>
 
-        <!-- Forzar TODAS las dependencias internas de Jersey/JAX-RS requeridas (versiones 2.47) -->
-        <!-- Solo UNA vez cada dependencia Jersey y commons-logging -->
-        <!-- Corrige posibles problemas de clase y NoSuchMethodError forzando la versión Jersey 2.40 (la última estable ampliamente compatible) -->
-        <!-- Elimina todas las dependencias explícitas de Jersey/JAX-RS para evitar conflictos,
-             SOLO deja las estrictamente requeridas por Oracle, Hadoop y Jackson: -->
+        <!-- JERSEY: BOM y versión recomendada (2.41, seguro para Oracle OCI en 2024) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-common</artifactId>
+            <version>2.41</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-client</artifactId>
+            <version>2.41</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.core</groupId>
+            <artifactId>jersey-server</artifactId>
+            <version>2.41</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>2.41</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>2.41</version>
+        </dependency>
+        <!-- Logging -->
         <dependency>
             <groupId>commons-logging</groupId>
             <artifactId>commons-logging</artifactId>
