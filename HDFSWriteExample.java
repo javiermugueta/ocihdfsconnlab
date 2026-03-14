@@ -19,15 +19,24 @@ public class HDFSWriteExample {
         FileSystem fs = FileSystem.get(URI.create(hdfsUri), conf);
 
         Path path = new Path(destFile);
+        Path extraPath = new Path(extraFile);
+
+        // DEBUG: Crear /mylake si no existe
+        Path dir = new Path("/mylake");
+        if (!fs.exists(dir)) {
+            fs.mkdirs(dir);
+            System.out.println("DEBUG: Directorio /mylake creado");
+        }
+
+        // Elimina archivos si ya existen
         if (fs.exists(path)) {
             fs.delete(path, true);
         }
-
-        Path extraPath = new Path(extraFile);
         if (fs.exists(extraPath)) {
             fs.delete(extraPath, true);
         }
 
+        // Escribir ambos archivos
         try (FSDataOutputStream output = fs.create(path)) {
             output.writeBytes(mensaje);
             System.out.println("Escritura completa en: " + destFile);
