@@ -1,0 +1,10 @@
+.aider*
+target/
+*.class
+*.log
+src/main/resources/core-site.xml
+.env
+.DS_Store
+Dockerfile copy
+hd.md
+shared/

@@ -1,42 +1,44 @@
 <configuration>
-  <!-- Si quieres conectarte A TU CONTENEDOR HDFS desde Maven local:
-    - Recupera la IP o el hostname accesible de tu contenedor HDFS. Ejemplo: 172.17.0.2
-    - Cambia el fs.defaultFS así:
-        <property>
-            <name>fs.defaultFS</name>
-            <value>hdfs://<IP_o_HOST_del_contenedor>:9000</value>
-        </property>
-    - Coloca este core-site.xml RENOMBRADO a src/main/resources/core-site.xml en tu proyecto Maven.
-    - Así, los ejemplos Java lanzados fuera del contenedor conectarán correctamente a tu HDFS remoto.
-    - NO uses localhost ni 127.0.0.1 a menos que corras Hadoop embebido en la misma JVM.
+  <!--
+    Plantilla de ejemplo para Oracle OCI HDFS Connector.
+    Copia este archivo a src/main/resources/core-site.xml y rellena valores reales.
+    No subas credenciales reales al repositorio.
   -->
+
   <property>
     <name>fs.oci.client.hostname</name>
-    <value>https://objectstorage.YOUR_REGION.oraclecloud.com</value>
+    <value>https://objectstorage.eu-madrid-1.oraclecloud.com</value>
   </property>
-  <!-- Cambia todos estos valores por los tuyos de OCI actual -->
+
   <property>
     <name>fs.oci.client.auth.tenantId</name>
-    <value>ocid1.tenancy.oc1..exampleuniqueID</value>
+    <value>ocid1.tenancy.oc1..REEMPLAZAR_TENANCY</value>
   </property>
+
   <property>
     <name>fs.oci.client.auth.userId</name>
-    <value>ocid1.user.oc1..exampleuniqueID</value>
+    <value>ocid1.user.oc1..REEMPLAZAR_USER</value>
   </property>
+
   <property>
     <name>fs.oci.client.auth.fingerprint</name>
-    <value>20:3b:97:13:55:1c:5b:0d:d3:37:d8:50:4e:c5:3a:34</value>
+    <value>REEMPLAZAR_FINGERPRINT</value>
   </property>
+
   <property>
     <name>fs.oci.client.auth.pemfilepath</name>
-    <value>/root/.oci/oci_api_key.pem</value>
+    <value>/ruta/a/tu/clave.pem</value>
   </property>
-  <!-- <property>
+
+  <!--
+  <property>
     <name>fs.oci.client.auth.passphrase</name>
-    <value>"Si tu clave tiene passphrase"</value>
-  </property> -->
+    <value>REEMPLAZAR_PASSPHRASE</value>
+  </property>
+  -->
+
   <property>
     <name>fs.oci.client.regionCodeOrId</name>
-    <value>eu-frankfurt-1</value>
+    <value>eu-madrid-1</value>
   </property>
 </configuration>

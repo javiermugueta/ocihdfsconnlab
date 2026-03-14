@@ -1,5 +1,6 @@
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.fs.FSDataInputStream;
+import org.apache.hadoop.fs.FSDataOutputStream;
 import org.apache.hadoop.fs.FileSystem;
 import org.apache.hadoop.fs.Path;
 
@@ -9,25 +10,34 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import java.util.StringTokenizer;
 
 public class HDFSWordCountExample {
     public static void main(String[] args) throws IOException {
         // Valores de entrada
         String hdfsUri = "hdfs://localhost:9000";
-        String inputFile = "/mylake/escritura-hdfs.txt";
+        String inputFile = "/mylake/largefile.txt";
 
         Configuration conf = new Configuration();
         FileSystem fs = FileSystem.get(URI.create(hdfsUri), conf);
         Path path = new Path(inputFile);
 
-        if (!fs.exists(path)) {
-            System.out.println("El archivo " + inputFile + " no existe en HDFS.");
-            fs.close();
-            return;
+        // Generar un texto grande con palabras aleatorias y escribirlo a HDFS
+        StringBuilder largeText = new StringBuilder();
+        Random random = new Random();
+        String[] words = {"hola", "mundo", "java", "hadoop", "palabra", "conteo", "ejemplo", "programa", "codigo", "texto"};
+
+        int numWords = 100000; // Número de palabras para hacer el texto grande
+        for (int i = 0; i < numWords; i++) {
+            largeText.append(words[random.nextInt(words.length)]).append(" ");
         }
 
-        // Abrir archivo y contar palabras
+        try (FSDataOutputStream output = fs.create(path)) {
+            output.writeBytes(largeText.toString());
+        }
+
+        // Ahora leer el archivo y contar palabras
         HashMap<String, Integer> wordCounts = new HashMap<>();
 
         try (FSDataInputStream input = fs.open(path);
