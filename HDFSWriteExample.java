@@ -32,11 +32,8 @@ public class HDFSWriteExample {
         fs.mkdirs(dir);
         System.out.println("DEBUG: Directorio /mylake creado (vacío)");
 
-        // Ahora el path destino seguro no existe, creamos
-        Path path = new Path(destFile);
-
         // Escribir archivo
-        try (FSDataOutputStream output = fs.create(path)) {
+        try (FSDataOutputStream output = fs.create(new Path(destFile))) {
             output.writeBytes(mensaje);
             System.out.println("Escritura completa en: " + destFile);
         }
@@ -47,6 +44,20 @@ public class HDFSWriteExample {
             FileStatus[] statusList = fs.listStatus(dir);
             for (FileStatus status : statusList) {
                 System.out.println(" - " + status.getPath() + " size=" + status.getLen());
+                // Mostrar contenido de cada archivo
+                try (FSDataOutputStream ignored = null) { // sólo para el bloque try-catch, no abre nada aquí
+                    if (status.getLen() > 0) {
+                        System.out.print("  Contenido: ");
+                        try (org.apache.hadoop.fs.FSDataInputStream in = fs.open(status.getPath())) {
+                            byte[] b = new byte[(int) status.getLen()];
+                            in.readFully(0, b);
+                            System.out.write(b);
+                            System.out.println();
+                        }
+                    }
+                } catch (Exception sube) {
+                    System.out.println("  (no se pudo leer el contenido: " + sube.getMessage() + ")");
+                }
             }
         } catch (Exception e) {
             System.out.println("ERROR al listar /mylake: " + e.getMessage());
