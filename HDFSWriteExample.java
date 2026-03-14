@@ -18,6 +18,17 @@ public class HDFSWriteExample {
 
         Path path = new Path(destFile);
 
+        // DEBUG extra: Mostrar todos los archivos en /mylake antes de escribir
+        System.out.println("DEBUG: Archivos en /mylake antes de escribir:");
+        try {
+            FileStatus[] statusList = fs.listStatus(new Path("/mylake"));
+            for (FileStatus status : statusList) {
+                System.out.println(" - " + status.getPath() + " size=" + status.getLen());
+            }
+        } catch (Exception e) {
+            System.out.println("DEBUG: No se pudo listar /mylake aún (puede ser normal si no existe): " + e.getMessage());
+        }
+
         // Crear /mylake si no existe
         Path dir = new Path("/mylake");
         if (!fs.exists(dir)) {
@@ -28,12 +39,24 @@ public class HDFSWriteExample {
         // Elimina archivo si ya existe
         if (fs.exists(path)) {
             fs.delete(path, true);
+            System.out.println("DEBUG: Se eliminó el archivo antiguo: " + destFile);
         }
 
         // Escribir archivo
         try (FSDataOutputStream output = fs.create(path)) {
             output.writeBytes(mensaje);
             System.out.println("Escritura completa en: " + destFile);
+        }
+
+        // DEBUG extra: Mostrar archivos en /mylake después de escribir
+        System.out.println("DEBUG: Archivos en /mylake después de escribir:");
+        try {
+            FileStatus[] statusList = fs.listStatus(new Path("/mylake"));
+            for (FileStatus status : statusList) {
+                System.out.println(" - " + status.getPath() + " size=" + status.getLen());
+            }
+        } catch (Exception e) {
+            System.out.println("DEBUG: Error listando /mylake después de escribir: " + e.getMessage());
         }
 
         fs.close();
