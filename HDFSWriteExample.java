@@ -37,6 +37,13 @@ public class HDFSWriteExample {
             System.out.println("DEBUG: Directorio /mylake creado");
         }
 
+        // Limpiar ficheros residuales, incluído prueba.txt (si existe)
+        Path extraFile = new Path("/mylake/prueba.txt");
+        if (fs.exists(extraFile)) {
+            fs.delete(extraFile, true);
+            System.out.println("DEBUG: Se eliminó el archivo fantasma: /mylake/prueba.txt");
+        }
+
         // Elimina archivo si ya existe
         if (fs.exists(path)) {
             fs.delete(path, true);
