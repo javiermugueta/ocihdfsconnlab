@@ -23,12 +23,20 @@
             <artifactId>hadoop-hdfs</artifactId>
             <version>3.3.6</version>
         </dependency>
-        <!-- OCI HDFS Connector (temporal: usar el repo de Oracle Github Packages) -->
+        <!-- ¡¡¡ATENCIÓN!!!: OCI HDFS Connector - el jar no está en Maven Central ni el repo de GitHub Packages por defecto.
+         * Si necesitas compilar/usar el conector de Oracle, descárgalo manualmente desde:
+         *   https://github.com/oracle/oci-hdfs-connector/releases
+         * y luego instala el jar en tu repositorio local así:
+         *   mvn install:install-file -Dfile=oci-hdfs-connector-<version>.jar -DgroupId=com.oracle.oci.sdk -DartifactId=oci-hdfs-connector -Dversion=<version> -Dpackaging=jar
+         * Finalmente, descomenta el bloque siguiente y pon la versión instalada:
+         -->
+        <!--
         <dependency>
             <groupId>com.oracle.oci.sdk</groupId>
             <artifactId>oci-hdfs-connector</artifactId>
             <version>3.29.0</version>
         </dependency>
+        -->
     </dependencies>
     <repositories>
         <repository>
