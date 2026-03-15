@@ -1,0 +1,18 @@
+services:
+  hadoop:
+    container_name: hadoop
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: localhost/hadoop-spark:3.3.6-3.5.1
+    restart: unless-stopped
+    ports:
+      - "29000:9000"
+      - "9870:9870"
+      - "8088:8088"
+      - "9864:9864"
+      - "4040:4040"
+      - "18080:18080"
+    volumes:
+      - ./host-data/hadoop:/data:Z
+      - ./host-data/shared:/shared:Z

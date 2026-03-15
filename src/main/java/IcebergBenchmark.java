@@ -163,6 +163,8 @@ public class IcebergBenchmark {
 
     private static void runTrinoBenchmark(String trinoUrl, String trinoUser, String tableName, int rows) throws Exception {
         String fullTable = "db." + tableName;
+        int chunkSize = 10000;
+        int blocks = (rows + chunkSize - 1) / chunkSize;
 
         long writeStart = System.nanoTime();
         try (Connection conn = DriverManager.getConnection(trinoUrl, trinoUser, null);
@@ -201,7 +203,12 @@ public class IcebergBenchmark {
                             + "  ELSE 'media' "
                             + "END AS category, "
                             + "10.0 + (n % 990) AS amount "
-                            + "FROM UNNEST(sequence(1, " + rows + ")) AS t(n)"
+                            + "FROM ("
+                            + "  SELECT ((b - 1) * " + chunkSize + ") + s AS n "
+                            + "  FROM UNNEST(sequence(1, " + blocks + ")) AS bb(b) "
+                            + "  CROSS JOIN UNNEST(sequence(1, " + chunkSize + ")) AS ss(s)"
+                            + ") t "
+                            + "WHERE n <= " + rows
             );
         }
         long writeNanos = System.nanoTime() - writeStart;
