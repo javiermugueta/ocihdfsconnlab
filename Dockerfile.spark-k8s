@@ -1,0 +1,11 @@
+FROM docker.io/apache/spark:3.5.1
+
+USER root
+
+RUN mkdir -p /opt/apps /opt/spark/conf
+COPY target/ocihdfsconnlab-1.0.0-all.jar /opt/apps/ocihdfsconnlab-1.0.0-all.jar
+
+# core-site.xml is mounted from a ConfigMap at runtime.
+ENV SPARK_EXTRA_CLASSPATH=/opt/apps/ocihdfsconnlab-1.0.0-all.jar
+
+USER spark

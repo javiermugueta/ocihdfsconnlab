@@ -8,3 +8,10 @@ src/main/resources/core-site.xml
 Dockerfile copy
 hd.md
 shared/
+.docker-no-creds/
+host-data/
+host-data-oci-yarn/
+*.pem
+*.key
+*.key.pem
+.oci/

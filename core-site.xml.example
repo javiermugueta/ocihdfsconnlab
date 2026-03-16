@@ -1,39 +1,39 @@
 <configuration>
   <!--
-    Plantilla de ejemplo para Oracle OCI HDFS Connector.
-    Copia este archivo a src/main/resources/core-site.xml y rellena valores reales.
-    No subas credenciales reales al repositorio.
+    Example template for the Oracle OCI HDFS Connector.
+    Copy this file to src/main/resources/core-site.xml and fill in real values.
+    Never commit real credentials to the repository.
   -->
 
   <property>
     <name>fs.oci.client.hostname</name>
-    <value>https://objectstorage.eu-madrid-1.oraclecloud.com</value>
+    <value>https://objectstorage.<region>.oraclecloud.com</value>
   </property>
 
   <property>
     <name>fs.oci.client.auth.tenantId</name>
-    <value>ocid1.tenancy.oc1..REEMPLAZAR_TENANCY</value>
+    <value>ocid1.tenancy.oc1..replace-me</value>
   </property>
 
   <property>
     <name>fs.oci.client.auth.userId</name>
-    <value>ocid1.user.oc1..REEMPLAZAR_USER</value>
+    <value>ocid1.user.oc1..replace-me</value>
   </property>
 
   <property>
     <name>fs.oci.client.auth.fingerprint</name>
-    <value>REEMPLAZAR_FINGERPRINT</value>
+    <value>aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99</value>
   </property>
 
   <property>
     <name>fs.oci.client.auth.pemfilepath</name>
-    <value>/ruta/a/tu/clave.pem</value>
+    <value>~/.oci/your-key.pem</value>
   </property>
 
   <!--
   <property>
     <name>fs.oci.client.auth.passphrase</name>
-    <value>REEMPLAZAR_PASSPHRASE</value>
+    <value>REPLACE_WITH_PASSPHRASE</value>
   </property>
   -->
 

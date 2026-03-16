@@ -3,7 +3,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.example.hadoopoci</groupId>
-    <artifactId>hadoop-oci-examples</artifactId>
+    <artifactId>ocihdfsconnlab</artifactId>
     <version>1.0.0</version>
     <properties>
         <maven.compiler.target>11</maven.compiler.target>
@@ -179,23 +179,23 @@
             <version>3.5.1</version>
         </dependency>
         <!-- OCI HDFS Connector:
-          Descarga https://github.com/oracle/oci-hdfs-connector/releases/download/v3.4.1.0.0.4/oci-hdfs-connector-3.4.1.0.0.4.jar
-          y ejecuta:
+          Download https://github.com/oracle/oci-hdfs-connector/releases/download/v3.4.1.0.0.4/oci-hdfs-connector-3.4.1.0.0.4.jar
+          and run:
           mvn install:install-file -Dfile=oci-hdfs-connector-3.4.1.0.0.4.jar -DgroupId=com.oracle.oci.sdk -DartifactId=oci-hdfs-connector -Dversion=3.4.1.0.0.4 -Dpackaging=jar
-          Luego, descomenta el bloque siguiente:
+          Then uncomment the dependency block below:
         -->
         <dependency>
             <groupId>com.oracle.oci.sdk</groupId>
             <artifactId>oci-hdfs-connector</artifactId>
             <version>3.4.1.0.0.4</version>
         </dependency>
-        <!-- SLF4J Logging (recomendado para rastro/depuración OCI) -->
+        <!-- SLF4J logging (recommended for OCI tracing/debugging) -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
             <version>2.0.12</version>
         </dependency>
-        <!-- Apache Commons IO (puede requerirse por el ejemplo de Oracle o HDFS Connector) -->
+        <!-- Apache Commons IO (may be required by Oracle examples or the HDFS connector) -->
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
@@ -207,7 +207,7 @@
             <artifactId>jackson-databind</artifactId>
             <version>2.15.4</version>
         </dependency>
-        <!-- AÑADIR también las dependencias directas de Jackson que requiere el SDK de OCI -->
+        <!-- Include direct Jackson dependencies required by the OCI SDK -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>

@@ -1,43 +1,55 @@
-# Hadoop + Spark + OCI Examples
+# ocihdfsconnlab
 
-Repositorio con ejemplos Java y benchmarks para comparar acceso a datos en:
-- HDFS
-- OCI Object Storage (vía `oci-hdfs-connector`)
-- Spark SQL / YARN
-- Iceberg y Parquet + MapReduce
+A focused lab to migrate a representative legacy Hadoop banking pipeline from HDFS to OCI Object Storage using `oci-hdfs-connector`.
 
-## Requisitos
+## What is included
 
-- `podman` y `podman-compose` (o `podman compose`)
+- Legacy simulation app: `BankingRiskAggregationMapReduceHDFS`
+- Migrated app: `BankingRiskAggregationMapReduceOCI`
+- Production-scale migration app: `BankingRiskAggregationSparkOCI` (Spark on Kubernetes)
+- Hive-style SQL migration app: `BankingCustomerDailyFeaturesHiveSql` (legacy profile + OCI profile on Spark)
+- Podman-based container runtime (`podman` / `podman compose`)
+
+Both apps implement the same business logic (daily per-account risk aggregation), so results can be compared across storage backends.
+
+## Requirements
+
+- `podman` and `podman-compose` (or `podman compose`)
 - Java 11+
 - Maven 3.8+
-- Credenciales OCI válidas (tenancy/user/fingerprint/key/region)
+- Valid OCI credentials (tenancy/user/fingerprint/key/region)
 
-## Configuración mínima
+## Minimal setup
 
-1. Crea/ajusta `src/main/resources/core-site.xml` con tu configuración OCI/HDFS.
-2. Asegura que la ruta de clave privada usada por `Makefile` (`OCI_KEY`) exista.
+1. Create or adjust `src/main/resources/core-site.xml` with your HDFS/OCI settings.
+2. Ensure `OCI_KEY` points to your OCI private key when running OCI targets.
 
-Por defecto `Makefile` define:
+Default `Makefile` variables:
 
 ```make
-OCI_KEY := /ruta/a/tu/clave-oci.pem
+OCI_KEY := /path/to/your/oci-key.pem
+OCI_BUCKET := your-bucket
+OCI_NAMESPACE := your-namespace
+RUN_DATE := 2026-03-15
 ```
 
-Puedes editar esa línea o sobreescribirla al ejecutar:
+Example override:
 
 ```bash
-make ex-hive-style-yarn OCI_KEY=$HOME/.oci/tu-clave.pem
+make ex-banking-risk-oci \
+  OCI_KEY=$HOME/.oci/your-key.pem \
+  OCI_BUCKET=<bucket> \
+  OCI_NAMESPACE=<namespace>
 ```
 
-## Levantar entorno
+## Start environment
 
 ```bash
 make start
 make ps
 ```
 
-Comandos útiles:
+Useful commands:
 
 ```bash
 make logs
@@ -46,67 +58,149 @@ make down
 make reset
 ```
 
-## Ejecutar ejemplos locales (dentro del contenedor)
-
-Prepara clases y dependencias:
+Dedicated OCI/YARN runtime profile (separate Dockerfile):
 
 ```bash
-make examples-prepare
-make examples-fix-classpath
+make start-oci-yarn
+make ps-oci-yarn
+make restart-oci-yarn
+make down-oci-yarn
 ```
 
-Ejemplos disponibles:
+## Run the legacy and migrated apps
+
+Legacy Cloudera-like simulation (MapReduce on YARN + HDFS paths):
 
 ```bash
-make ex-hdfs-write
-make ex-hdfs-list
-make ex-hdfs-wordcount
-make ex-oci-write
-make ex-parquet-mr
-make ex-iceberg-dual
-make ex-iceberg-trino
-make ex-spark-dual
-make ex-hive-style
+make ex-banking-risk-hdfs
+# alias:
+make ex-banking-risk-legacy
 ```
 
-## Ejecutar en Spark sobre YARN
-
-Benchmark Spark dual:
+Migrated version (MapReduce on YARN + OCI Object Storage paths):
 
 ```bash
-make ex-spark-dual-yarn
+make ex-banking-risk-oci \
+  OCI_KEY=$HOME/.oci/your-key.pem \
+  OCI_BUCKET=<bucket> \
+  OCI_NAMESPACE=<namespace>
 ```
 
-Benchmark Spark estilo Hive:
+`ex-banking-risk-oci` runs in two phases:
+1. Generate input data in OCI using local framework.
+2. Execute the MapReduce job on YARN with `generate=false`.
+
+Batch run for both:
 
 ```bash
-make ex-hive-style-yarn
+make examples
 ```
 
-Versión más estable (jar en HDFS):
-
-```bash
-make ex-hive-style-yarn-stable
-```
-
-Estado YARN:
+YARN status:
 
 ```bash
 make yarn-nodes
 make yarn-apps
 ```
 
-## Notas de operación
+## Main structure
 
-- Mantén espacio libre suficiente en `host-data/hadoop` para evitar nodos YARN `UNHEALTHY`.
-- Si hay conflictos de classpath (Jersey/JAX-RS/Guava), usa los targets ya incluidos:
-  - `yarn-fix-oci-classpath`
-  - `examples-fix-classpath`
-- El repositorio incluye `src/main/resources/spark-log4j2.properties` para reducir ruido en logs de Spark.
+- `src/main/java/BankingRiskAggregationMapReduceHDFS.java`: legacy pipeline on HDFS.
+- `src/main/java/BankingRiskAggregationMapReduceOCI.java`: migrated pipeline on OCI.
+- `src/main/resources/core-site.xml`: HDFS/OCI connector configuration.
+- `Makefile`: Podman build/run workflows.
+- `Dockerfile` and `compose.yml`: containerized Hadoop/YARN runtime.
 
-## Estructura principal
+## Migration documentation
 
-- `src/main/java/`: ejemplos y benchmarks.
-- `src/main/resources/core-site.xml`: configuración HDFS/OCI.
-- `Dockerfile` y `compose.yml`: entorno contenedorizado.
-- `Makefile`: flujo principal de build, preparación y ejecución.
+- `docs/migration-strategy.md`: HDFS -> OCI migration techniques.
+- `docs/reference-architectures.md`: OCI runtime options for Cloudera-like workloads.
+- `docs/scenario-backlog.md`: prioritized backlog for future realistic migration scenarios.
+- `docs/spark-k8s-kind-runbook.md`: Spark-on-Kubernetes execution path using a local `kind` cluster.
+- `docs/hive-migration-example.md`: end-to-end Hive table migration example (HDFS-style to OCI on Spark/Kubernetes).
+- `docs/migration-playbook-template.md`: reusable application/program migration playbook with checklists, waves, and acceptance gates.
+
+## Spark on Kubernetes (kind) quick start
+
+```bash
+make spark-k8s-image
+make kind-load-spark-image
+make k8s-spark-operator-install
+make k8s-spark-bootstrap
+kubectl apply -f k8s/spark/core-site.configmap.example.yaml
+kubectl apply -f k8s/spark/oci-api-key.secret.example.yaml
+make k8s-spark-submit
+make k8s-spark-status
+```
+
+Parity validation (legacy output vs migrated output):
+
+```bash
+make k8s-spark-parity-submit
+kubectl get sparkapplication banking-risk-parity -n spark-jobs -w
+```
+
+Parameterized baseline/parity (no YAML edits):
+
+```bash
+make k8s-spark-baseline-submit-vars RUN_DATE=2026-03-15
+make k8s-spark-parity-submit-vars \
+  RUN_DATE=2026-03-15 \
+  PARITY_LEFT_PATH=oci://your-bucket@your-namespace/banking/risk/output/account_daily/dt=2026-03-15 \
+  PARITY_RIGHT_PATH=oci://your-bucket@your-namespace/banking/risk/output_spark/account_daily/dt=2026-03-15
+```
+
+Monitoring baseline:
+
+```bash
+make observability-status
+make observability-grafana-forward
+make observability-kiali-forward
+make observability-prometheus-forward
+```
+
+## Hive-style migration example (Spark on Kubernetes)
+
+The example simulates a legacy Hive external-table batch (`banking_txn_raw_ext`) and migrates
+storage from HDFS-style paths to OCI Object Storage while keeping SQL logic stable.
+
+Run sequence:
+
+```bash
+# 1) Generate input data in OCI for the run date
+make k8s-spark-hive-generate-submit
+
+# 2) Write baseline output path
+make k8s-spark-hive-baseline-submit-vars RUN_DATE=2026-03-15
+
+# 3) Run migrated output path
+make k8s-spark-hive-submit
+
+# 4) Validate parity baseline vs migrated
+make k8s-spark-hive-parity-submit-vars RUN_DATE=2026-03-15
+kubectl get sparkapplication banking-hive-parity -n spark-jobs -w
+```
+
+## Hive partitioned-table migration example (`dt`, `country`)
+
+This scenario simulates a common Hive partitioned warehouse migration:
+
+- baseline output: `.../partitioned_output/customer_country_daily_features`
+- migrated output: `.../partitioned_output_spark/customer_country_daily_features`
+
+Run sequence:
+
+```bash
+make k8s-spark-hive-partitioned-generate-delete
+make k8s-spark-hive-partitioned-generate-submit
+
+make k8s-spark-hive-partitioned-baseline-delete
+make k8s-spark-hive-partitioned-baseline-submit-vars RUN_DATE=2026-03-15
+
+make k8s-spark-hive-partitioned-delete
+make k8s-spark-hive-partitioned-submit-vars RUN_DATE=2026-03-15
+
+make k8s-spark-hive-partitioned-parity-delete
+make k8s-spark-hive-partitioned-parity-submit-vars RUN_DATE=2026-03-15
+kubectl get sparkapplication banking-hive-partitioned-parity -n spark-jobs -w
+```

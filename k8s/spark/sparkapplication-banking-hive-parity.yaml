@@ -1,0 +1,50 @@
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: SparkApplication
+metadata:
+  name: banking-hive-parity
+  namespace: spark-jobs
+spec:
+  type: Java
+  mode: cluster
+  sparkVersion: "3.5.1"
+  image: localhost/ocihdfsconnlab-spark:3.5.1
+  imagePullPolicy: IfNotPresent
+  mainClass: BankingRiskOutputParityValidatorSpark
+  mainApplicationFile: local:///opt/apps/ocihdfsconnlab-1.0.0-all.jar
+  arguments:
+    - --left=oci://your-bucket@your-namespace/banking/hive/output/customer_daily_features/dt=2026-03-15
+    - --right=oci://your-bucket@your-namespace/banking/hive/output_spark/customer_daily_features/dt=2026-03-15
+    - --sample-size=25
+    - --fail-on-diff=true
+  sparkConf:
+    spark.eventLog.enabled: "false"
+    spark.sql.shuffle.partitions: "16"
+    spark.serializer: "org.apache.spark.serializer.KryoSerializer"
+    spark.driver.userClassPathFirst: "true"
+    spark.executor.userClassPathFirst: "true"
+    spark.hadoop.fs.oci.client.hostname: "https://objectstorage.<region>.oraclecloud.com"
+    spark.hadoop.fs.oci.client.auth.tenantId: "ocid1.tenancy.oc1..replace-me"
+    spark.hadoop.fs.oci.client.auth.userId: "ocid1.user.oc1..replace-me"
+    spark.hadoop.fs.oci.client.auth.fingerprint: "aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99"
+    spark.hadoop.fs.oci.client.auth.pemfilepath: "/etc/oci/key.pem"
+    spark.hadoop.fs.oci.client.regionCodeOrId: "eu-madrid-1"
+    spark.kubernetes.driver.secrets.oci-api-key: "/etc/oci"
+    spark.kubernetes.executor.secrets.oci-api-key: "/etc/oci"
+    spark.kubernetes.driver.configMap.spark-core-site: "/opt/spark/conf"
+    spark.kubernetes.executor.configMap.spark-core-site: "/opt/spark/conf"
+  restartPolicy:
+    type: Never
+  driver:
+    cores: 1
+    memory: 1g
+    serviceAccount: spark
+    labels:
+      app: banking-hive-parity
+      component: spark-driver
+  executor:
+    instances: 1
+    cores: 1
+    memory: 1g
+    labels:
+      app: banking-hive-parity
+      component: spark-executor

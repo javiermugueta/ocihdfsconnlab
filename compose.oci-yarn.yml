@@ -1,0 +1,9 @@
+services:
+  hadoop:
+    build:
+      context: .
+      dockerfile: Dockerfile.oci-yarn
+    image: localhost/hadoop-oci-yarn:3.4.1-3.5.1
+    volumes:
+      - ./host-data-oci-yarn/hadoop:/data:Z
+      - ./host-data-oci-yarn/shared:/shared:Z
